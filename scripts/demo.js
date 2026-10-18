@@ -89,7 +89,7 @@ await new Promise((resolve, reject) => {
 const { initializeApp } = await import('firebase-admin/app');
 const { getFirestore, Timestamp } = await import('firebase-admin/firestore');
 const { getAuth } = await import('firebase-admin/auth');
-const { addDays, makeRef, quote, rentalEnd, todayIST } = await import('../src/lib/booking.js');
+const { addDays, bookedDays, makeRef, quote, rentalEnd, todayIST } = await import('../src/lib/booking.js');
 const { defaultPricing } = await import('../src/config/pricing.js');
 
 const app = initializeApp({ projectId: PROJECT });
@@ -119,7 +119,7 @@ for (const [name, phone, area, start, days, extraController, status, paid] of sa
     createdAt: Timestamp.fromDate(createdAt),
   });
   if (status === 'confirmed' || status === 'delivered') {
-    await db.doc(`blocks/${doc.id}`).set({ start, end, bookingId: doc.id });
+    await db.doc(`blocks/${doc.id}`).set({ ...bookedDays(start, end), bookingId: doc.id });
   }
 }
 await db.collection('blocks').add({ start: day(14), end: day(15), note: 'Console servicing' });

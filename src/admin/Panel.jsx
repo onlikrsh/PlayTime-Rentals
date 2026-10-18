@@ -3,7 +3,7 @@ import { signOut } from 'firebase/auth';
 import { Sun, Inbox, CalendarDays, IndianRupee, Tag, LogOut } from 'lucide-react';
 import ThemeToggle from '../components/ThemeToggle';
 import { auth } from './firebase';
-import { useBlocks, useBookings, useExpenses, usePricing } from './data';
+import { freeReturnDays, useBlocks, useBookings, useExpenses, usePricing } from './data';
 import { ask } from './dialogs';
 import NotifyButton from './NotifyButton';
 import TodayTab from './TodayTab';
@@ -53,6 +53,11 @@ export default function Panel() {
   useEffect(() => {
     if (window.location.search) window.history.replaceState(null, '', '/admin');
   }, []);
+
+  // Older confirmed bookings still block their return day on the calendars: free it up.
+  useEffect(() => {
+    if (bookings.data && blocks.data) freeReturnDays(bookings.data, blocks.data).catch(() => {});
+  }, [bookings.data, blocks.data]);
 
   // Red badge on the PT Admin Home Screen icon = new requests waiting (iPhone iOS 16.4+, Android).
   useEffect(() => {

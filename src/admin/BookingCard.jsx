@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Phone, MessageCircle, Check, MapPin, Pencil, Trash2 } from 'lucide-react';
-import { DEFAULT_TIME, findClash, formatINR, formatTime, mapsLink } from '../lib/booking';
+import { DEFAULT_TIME, bookedDays, findClash, formatINR, formatTime, mapsLink } from '../lib/booking';
 import { deleteBooking, editBooking, setStatus, updateBooking } from './data';
 import { ask, tell } from './dialogs';
 import BookingEditor from './BookingEditor';
@@ -49,7 +49,7 @@ export default function BookingCard({ booking: b, blocks, pricing, highlight = f
   const move = async (status, question) => {
     if (question && !(await ask(question, { confirmLabel: 'Yes' }))) return;
     if (status === 'confirmed') {
-      const clash = findClash(blocks, b, b.id);
+      const clash = findClash(blocks, bookedDays(b.start, b.end), b.id);
       if (clash) {
         await tell(`Can't confirm: ${fmtShort(b.start)} – ${fmtShort(b.end)} overlaps ${clash.bookingId ? 'another booking' : 'blocked dates'} (${fmtShort(clash.start)} – ${fmtShort(clash.end)}).`);
         return;

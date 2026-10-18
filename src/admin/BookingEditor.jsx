@@ -1,5 +1,5 @@
 import { useId, useState } from 'react';
-import { daysBetween, findClash, formatINR, isValidDate, isValidTime, normalizePhone, quote, rentalEnd } from '../lib/booking';
+import { bookedDays, daysBetween, findClash, formatINR, isValidDate, isValidTime, normalizePhone, quote, rentalEnd } from '../lib/booking';
 import { AREAS } from '../config/site';
 import { tell } from './dialogs';
 import { fmtShort } from './format';
@@ -40,7 +40,7 @@ export default function BookingEditor({ initial, pricing, blocks, ignoreId, chec
     if (!end) return tell('Please check the start date and number of days.');
     if (!isValidTime(values.startTime) || !isValidTime(values.endTime)) return tell('Please set the start and return times.');
     if (checkClash) {
-      const clash = findClash(blocks, { start: values.start, end }, ignoreId);
+      const clash = findClash(blocks, bookedDays(values.start, end), ignoreId);
       if (clash) {
         return tell(`Those dates overlap ${clash.bookingId ? 'another booking' : 'blocked dates'} (${fmtShort(clash.start)} – ${fmtShort(clash.end)}).`);
       }

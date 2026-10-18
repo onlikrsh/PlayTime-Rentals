@@ -12,7 +12,7 @@
 
 import { FieldValue } from 'firebase-admin/firestore';
 import { countNewRequests, database, getPrices, notifyMyPhones, readForm, reply } from './_lib/helpers.js';
-import { DEFAULT_TIME, findClash, formatINR, formatTime, isValidDate, makeRef, normalizePhone, quote, rentalEnd, todayIST } from '../src/lib/booking.js';
+import { DEFAULT_TIME, bookedDays, findClash, formatINR, formatTime, isValidDate, makeRef, normalizePhone, quote, rentalEnd, todayIST } from '../src/lib/booking.js';
 
 // A map pin from the booking form, rounded to about 10 cm. Anything else counts as "not pinned".
 function pinnedLocation(pin) {
@@ -47,10 +47,10 @@ export default async function handler(req, res) {
       return reply(res, 400, { error: `Rentals can be 1 to ${prices.maxDays} days.` });
     }
 
-    // Step 3. Is the console free? (the end day is pickup day, so it counts too)
+    // Step 3. Is the console free? (the return day doesn't count: the next rental can start that morning)
     const end = rentalEnd(start, days);
     const takenDates = await database.collection('blocks').where('end', '>=', start).get();
-    if (findClash(takenDates.docs.map((d) => d.data()), { start, end })) {
+    if (findClash(takenDates.docs.map((d) => d.data()), bookedDays(start, end))) {
       return reply(res, 409, { error: 'Sorry, those dates were just booked. Please pick another start date.' });
     }
 

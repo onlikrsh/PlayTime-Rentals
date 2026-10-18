@@ -1,9 +1,10 @@
 // Booking rules shared by the website, the admin panel and the /api functions,
 // so keep this file free of browser-only and Node-only APIs.
 //
-// Dates are 'yyyy-MM-dd' strings. A rental of N days runs from 10:00 AM on `start`
-// to 10:00 AM on start + N, and the console is picked up that morning, so a booking
-// occupies every day from start to end inclusive.
+// Dates are 'yyyy-MM-dd' strings. A rental of N days runs from `start` to `end`
+// (start + N). The console comes back on the morning of `end`, so that day is free
+// for the next customer: 13 Oct → 23 Oct blocks 13–22 Oct on the calendars.
+// Dates blocked by hand ("Block dates") include both the first and the last day.
 
 export function addDays(iso, n) {
   const [y, m, d] = iso.split('-').map(Number);
@@ -11,6 +12,9 @@ export function addDays(iso, n) {
 }
 
 export const rentalEnd = (start, days) => addDays(start, days);
+
+// The days a booking keeps the console: from the start date to the day before it's returned.
+export const bookedDays = (start, end) => ({ start, end: addDays(end, -1) });
 
 // Customers always book 10:00 AM to 10:00 AM; the admin app can set other times.
 export const DEFAULT_TIME = '10:00';

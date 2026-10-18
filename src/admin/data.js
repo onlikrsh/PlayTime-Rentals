@@ -11,7 +11,7 @@ import {
   addDoc, collection, deleteDoc, doc, onSnapshot, orderBy, query, serverTimestamp, setDoc, updateDoc, writeBatch,
 } from 'firebase/firestore';
 import { db } from './firebase';
-import { makeRef, rentalEnd } from '../lib/booking';
+import { bookedDays, makeRef, rentalEnd } from '../lib/booking';
 import { withDefaults } from '../config/pricing';
 
 const bookingsQuery = query(collection(db, 'bookings'), orderBy('createdAt', 'desc'));
@@ -44,7 +44,7 @@ export async function setStatus(booking, status) {
   const batch = writeBatch(db);
   batch.update(doc(db, 'bookings', booking.id), { status, [`${status}At`]: serverTimestamp() });
   const block = doc(db, 'blocks', booking.id);
-  if (status === 'confirmed') batch.set(block, { start: booking.start, end: booking.end, bookingId: booking.id });
+  if (status === 'confirmed') batch.set(block, { ...bookedDays(booking.start, booking.end), bookingId: booking.id });
   if (status === 'cancelled' || status === 'returned') batch.delete(block);
   await batch.commit();
 }
@@ -56,7 +56,21 @@ export async function editBooking(booking, changes) {
   const batch = writeBatch(db);
   batch.update(doc(db, 'bookings', booking.id), changes);
   if (booking.status === 'confirmed' || booking.status === 'delivered') {
-    batch.set(doc(db, 'blocks', booking.id), { start: changes.start, end: changes.end, bookingId: booking.id });
+    batch.set(doc(db, 'blocks', booking.id), { ...bookedDays(changes.start, changes.end), bookingId: booking.id });
+  }
+  await batch.commit();
+}
+
+// Bookings confirmed before the return day was freed up still block their return day.
+// Shorten those blocks by a day (runs when the admin app opens; does nothing once fixed).
+export async function freeReturnDays(bookings, blocks) {
+  const byId = new Map(bookings.map((b) => [b.id, b]));
+  const stale = blocks.filter((block) => block.bookingId && byId.get(block.bookingId)?.end === block.end);
+  if (stale.length === 0) return;
+  const batch = writeBatch(db);
+  for (const block of stale) {
+    const booking = byId.get(block.bookingId);
+    batch.update(doc(db, 'blocks', block.id), bookedDays(booking.start, booking.end));
   }
   await batch.commit();
 }
@@ -78,7 +92,7 @@ export async function addBooking(fields) {
     ...fields, end, ref: makeRef(), sms: false, paid: false,
     status: 'confirmed', source: 'admin', createdAt: serverTimestamp(),
   });
-  batch.set(doc(db, 'blocks', bookingDoc.id), { start: fields.start, end, bookingId: bookingDoc.id });
+  batch.set(doc(db, 'blocks', bookingDoc.id), { ...bookedDays(fields.start, end), bookingId: bookingDoc.id });
   await batch.commit();
 }
 

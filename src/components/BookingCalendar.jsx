@@ -27,9 +27,9 @@ export default function BookingCalendar({ selectedDate, setSelectedDate, duratio
     return blocks.some(block => block.start <= iso && iso <= block.end);
   };
 
-  // Check if a range starting on 'day' (through the return day) overlaps with any booked dates
+  // Check if a range starting on 'day' overlaps with any booked dates (the return day is free again)
   const overlapsBooked = (day) => {
-    for (let i = 0; i <= duration; i++) {
+    for (let i = 0; i < duration; i++) {
        const checkDay = addDays(day, i);
        if (isDateBooked(checkDay)) return true;
     }
