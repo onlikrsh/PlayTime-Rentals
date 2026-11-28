@@ -23,9 +23,9 @@ manage bookings, dates, prices and money.
 
 **A booking, start to finish:**
 
-1. The customer picks dates and add-ons, then enters their **name, mobile number and area**.
+1. The customer picks a plan (2 days, 3 days or 1 week) and a start date, then enters their **name, mobile number and area**.
 2. The backend checks the dates are free, works out the price, and saves it as a **New** request.
-3. Your iPhone gets a notification: *"New booking · PT-7K3QX · Ravi · 3 days from 18 Oct · ₹2,700"*.
+3. Your iPhone gets a notification: *"New booking · PT-7K3QX · Ravi · 3 Days from 18 Oct · ₹3,200"*.
 4. The customer sees their booking ID and a button to send the details to you on WhatsApp.
 5. You open the admin app and tap **Confirm**. Those dates now show as taken on the website.
 6. Delivery day: tap **Delivered**, then **Mark paid** when they pay.
@@ -45,7 +45,7 @@ Open **yourwebsite.com/admin** and sign in.
 | **Bookings** | New / Upcoming / Out / Past. Confirm, decline, mark delivered or returned. Tap the price to change it (discount, late fee). Mark paid. ✏️ Edit dates, days, details or price. 🗑 Delete. One tap to call or WhatsApp the customer. Search by name, phone or booking ID |
 | **Calendar** | See booked and blocked days. Block dates (servicing, personal use). Add a booking you took by phone, with any start and return time |
 | **Revenue** | Revenue, profit, collected and still-to-collect for this month, last month, this year or all time. Bookings that are delivered but unpaid. Last 6 months. Add expenses (fuel, PS Plus, repairs) |
-| **Prices** | Change prices, discounts, extra controller prices and the longest rental. Includes a price calculator. Changes show on the website within a minute |
+| **Prices** | Change the plan prices (2 days, 3 days, 1 week; two controllers and GTA VI are always included), the extra-day price for extensions and the late-return fee. Includes a price calculator. Changes show on the website within a minute |
 
 **Notifications:** a new booking shows the customer, dates and price; tapping it opens that booking.
 The PT Admin icon shows a red badge with the number of requests waiting, and around 7 AM you get a
@@ -135,11 +135,12 @@ Then open **Deployments**, click **⋯** on the latest one, and choose **Redeplo
 
 | What | Where |
 |---|---|
-| Prices, discounts, longest rental | Admin app → **Prices** (no code needed) |
+| Plan prices, extension and late-return prices | Admin app → **Prices** (no code needed). Also change them in `src/config/pricing.js` and redeploy, so Google, link previews and the Terms page show the same prices |
 | Blocked dates, phone bookings | Admin app → **Calendar** |
-| WhatsApp number, delivery areas list | `src/config/site.js` |
-| Starting prices (only used until you first save prices in the admin app) | `src/config/pricing.js` |
-| Games shown on the website | `src/components/GameLibrary.jsx` |
+| WhatsApp number, website address, business line (add a Udyam/GST number here once registered), policy "last updated" date, what's included, delivery areas | `src/config/site.js` |
+| Starting prices (used until you first save prices in the admin app, and for Google) | `src/config/pricing.js` |
+| Games shown on the website | `src/components/GameLibrary.jsx` (cover images in `public/games`, 600×900) |
+| Pages listed for Google | `public/sitemap.xml` and `public/robots.txt` |
 
 ## What's in this project
 

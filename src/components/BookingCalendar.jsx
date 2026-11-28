@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { format, addMonths, startOfMonth, endOfMonth, eachDayOfInterval, isSameDay, isBefore, isAfter, startOfToday, addDays } from 'date-fns';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { planName } from '../lib/booking';
 
 export default function BookingCalendar({ selectedDate, setSelectedDate, duration, blocks }) {
   const [currentMonth, setCurrentMonth] = useState(startOfMonth(new Date()));
@@ -71,9 +72,9 @@ export default function BookingCalendar({ selectedDate, setSelectedDate, duratio
           <h2 className="text-2xl font-bold tracking-tight uppercase">Select Dates</h2>
         </div>
         <div className="flex items-center gap-4 text-sm font-bold uppercase tracking-widest">
-          <button onClick={prevMonth} className="p-1 hover:text-accent transition-colors disabled:opacity-30"><ChevronLeft className="w-5 h-5"/></button>
+          <button onClick={prevMonth} aria-label="Previous month" className="p-1 hover:text-accent transition-colors disabled:opacity-30"><ChevronLeft className="w-5 h-5"/></button>
           <span className="w-32 text-center">{format(currentMonth, 'MMMM yyyy')}</span>
-          <button onClick={nextMonth} className="p-1 hover:text-accent transition-colors"><ChevronRight className="w-5 h-5"/></button>
+          <button onClick={nextMonth} aria-label="Next month" className="p-1 hover:text-accent transition-colors"><ChevronRight className="w-5 h-5"/></button>
         </div>
       </div>
 
@@ -126,7 +127,7 @@ export default function BookingCalendar({ selectedDate, setSelectedDate, duratio
               <span>{format(selectedDate, 'MMM dd, yyyy')} (10:00 AM)</span>
               <span className="text-muted text-xs mx-1">UNTIL</span>
               <span>{format(addDays(selectedDate, duration), 'MMM dd, yyyy')} (10:00 AM)</span>
-              <span className="text-accent mt-1 tracking-widest text-[10px] font-bold">({duration} DAY{duration > 1 ? 'S' : ''})</span>
+              <span className="text-accent mt-1 tracking-widest text-[10px] font-bold uppercase">({planName(duration)} · 2 controllers · GTA VI)</span>
             </span>
           ) : (
             <span className="text-muted/50">Select a start date...</span>

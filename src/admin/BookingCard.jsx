@@ -77,7 +77,8 @@ export default function BookingCard({ booking: b, blocks, pricing, highlight = f
     });
   };
 
-  const addons = [b.extraController && 'Extra controller', b.sms && 'SMS'].filter(Boolean);
+  // Older bookings (before two controllers were included) may show the extra controller they paid for
+  const addons = [b.extraController && 'Extra controller'].filter(Boolean);
   const actions = ACTIONS[b.status] ?? [];
 
   if (editing) {
@@ -92,7 +93,7 @@ export default function BookingCard({ booking: b, blocks, pricing, highlight = f
             name: b.name, phone: b.phone, area: b.area,
             start: b.start, startTime: b.startTime || DEFAULT_TIME,
             days: b.days, endTime: b.endTime || DEFAULT_TIME,
-            extraController: !!b.extraController, total: b.total,
+            total: b.total,
           }}
           pricing={pricing}
           blocks={blocks}

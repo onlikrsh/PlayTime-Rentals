@@ -2,7 +2,7 @@
 //  /api/book: runs when a customer taps "REQUEST BOOKING" on the website.
 //
 //  Step 1. Read the customer's details from the form (and their map pin, if any)
-//  Step 2. Check the details make sense
+//  Step 2. Check the details make sense (and that the length is one of your plans)
 //  Step 3. Check the console is free on those dates
 //  Step 4. Work out the price (done here so nobody can change it in their browser)
 //  Step 5. Save the booking as a new request ("pending")
@@ -12,7 +12,7 @@
 
 import { FieldValue } from 'firebase-admin/firestore';
 import { countNewRequests, database, getPrices, notifyMyPhones, readForm, reply } from './_lib/helpers.js';
-import { DEFAULT_TIME, bookedDays, findClash, formatINR, formatTime, isValidDate, makeRef, normalizePhone, quote, rentalEnd, todayIST } from '../src/lib/booking.js';
+import { DEFAULT_TIME, bookedDays, findClash, findPlan, formatINR, formatTime, isValidDate, makeRef, normalizePhone, planName, rentalEnd, todayIST } from '../src/lib/booking.js';
 
 // A map pin from the booking form, rounded to about 10 cm. Anything else counts as "not pinned".
 function pinnedLocation(pin) {
@@ -20,6 +20,12 @@ function pinnedLocation(pin) {
   const lng = Number(pin?.lng);
   if (!Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) return null;
   return { lat: Math.round(lat * 1e6) / 1e6, lng: Math.round(lng * 1e6) / 1e6 };
+}
+
+// "2-day, 3-day or 1-week"
+function planChoices(plans) {
+  const names = plans.map((p) => (p.days % 7 === 0 ? `${p.days / 7}-week` : `${p.days}-day`));
+  return names.length > 1 ? `${names.slice(0, -1).join(', ')} or ${names.at(-1)}` : names[0];
 }
 
 export default async function handler(req, res) {
@@ -33,9 +39,7 @@ export default async function handler(req, res) {
     const location = pinnedLocation(form.location); // { lat, lng } or null if not pinned
     const phone = normalizePhone(form.phone); // "+91 98765-43210" → "9876543210"
     const start = form.start;                 // e.g. "2026-10-20"
-    const days = Number(form.days);
-    const extraController = form.extraController === true;
-    const sms = form.sms === true;
+    const days = Number(form.days);           // 2, 3 or 7 (one of your plans)
     const prices = await getPrices();
 
     // Step 2. Check the details (these messages are shown to the customer)
@@ -43,9 +47,8 @@ export default async function handler(req, res) {
     if (!phone) return reply(res, 400, { error: 'Please enter a valid 10-digit mobile number.' });
     if (area.length < 2) return reply(res, 400, { error: 'Please enter your area in Vizag.' });
     if (!isValidDate(start) || start < todayIST()) return reply(res, 400, { error: 'Please pick a valid start date.' });
-    if (!Number.isInteger(days) || days < 1 || days > prices.maxDays) {
-      return reply(res, 400, { error: `Rentals can be 1 to ${prices.maxDays} days.` });
-    }
+    const plan = Number.isInteger(days) ? findPlan(prices, days) : undefined;
+    if (!plan) return reply(res, 400, { error: `Please choose a ${planChoices(prices.plans)} rental.` });
 
     // Step 3. Is the console free? (the return day doesn't count: the next rental can start that morning)
     const end = rentalEnd(start, days);
@@ -54,13 +57,13 @@ export default async function handler(req, res) {
       return reply(res, 409, { error: 'Sorry, those dates were just booked. Please pick another start date.' });
     }
 
-    // Step 4. Price
-    const total = quote(prices, days, extraController).total;
+    // Step 4. Price: the plan's price (2 controllers and GTA VI are included)
+    const total = plan.price;
 
     // Step 5. Save it
     const ref = makeRef(); // short booking ID like "PT-7K3QX"
     const saved = await database.collection('bookings').add({
-      ref, name, phone, area, location, start, end, days, extraController, sms, total,
+      ref, name, phone, area, location, start, end, days, total,
       startTime: DEFAULT_TIME, // customers always book 10 AM to 10 AM; you can change it in the admin app
       endTime: DEFAULT_TIME,
       status: 'pending',
@@ -73,13 +76,13 @@ export default async function handler(req, res) {
     const day = (iso) => new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }).replace(',', '');
     await notifyMyPhones(
       `🎮 New booking request · ${formatINR(total)}`,
-      `${name} · ${area}\n${day(start)}, ${formatTime(DEFAULT_TIME)} → ${day(end)} · ${days} day${days > 1 ? 's' : ''}` +
-        `${extraController ? ' · extra controller' : ''}${location ? '\n📍 Location pinned' : ''}`,
+      `${name} · ${area}\n${day(start)}, ${formatTime(DEFAULT_TIME)} → ${day(end)} · ${planName(days)}` +
+        `${location ? '\n📍 Location pinned' : ''}`,
       { url: `/admin?booking=${saved.id}`, badge: await countNewRequests().catch(() => undefined), tag: ref },
     );
 
     // Step 7. Done
-    return reply(res, 200, { ref, start, end, days, extraController, sms, total });
+    return reply(res, 200, { ref, start, end, days, total });
   } catch (error) {
     console.error(error);
     return reply(res, 500, { error: 'Could not save your booking. Please message us on WhatsApp.' });

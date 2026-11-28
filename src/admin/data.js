@@ -1,11 +1,12 @@
 // Firestore reads and writes for the admin panel.
 //
-// bookings/{id}  ref, name, phone, area, start, end, days, extraController, sms,
+// bookings/{id}  ref, name, phone, area, location, start, startTime, end, endTime, days,
 //                total, paid, status, source, createdAt
+//                (older bookings may also have extraController and sms from the old add-ons)
 // blocks/{id}    { start, end } dates the website shows as taken. A confirmed booking
 //                owns the block with its own id; manual blocks have a `note`.
 // expenses/{id}  { date, label, amount }
-// settings/pricing  prices shown on the website
+// settings/pricing  { plans: [{ days, price }], extraDayPrice, lateFeePerDay } shown on the website
 import { useEffect, useState } from 'react';
 import {
   addDoc, collection, deleteDoc, doc, onSnapshot, orderBy, query, serverTimestamp, setDoc, updateDoc, writeBatch,
@@ -89,7 +90,7 @@ export async function addBooking(fields) {
   const end = rentalEnd(fields.start, fields.days);
   const batch = writeBatch(db);
   batch.set(bookingDoc, {
-    ...fields, end, ref: makeRef(), sms: false, paid: false,
+    ...fields, end, ref: makeRef(), paid: false,
     status: 'confirmed', source: 'admin', createdAt: serverTimestamp(),
   });
   batch.set(doc(db, 'blocks', bookingDoc.id), { ...bookedDays(fields.start, end), bookingId: bookingDoc.id });

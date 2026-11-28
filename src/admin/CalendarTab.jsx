@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { addMonths, eachDayOfInterval, endOfMonth, format, startOfMonth } from 'date-fns';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { DEFAULT_TIME, formatTime, isValidDate, quote } from '../lib/booking';
+import { DEFAULT_TIME, formatTime, isValidDate } from '../lib/booking';
 import { addBlock, addBooking, removeBlock } from './data';
 import { ask, tell } from './dialogs';
 import { fmtDay, fmtShort, toISO, todayISO } from './format';
@@ -146,8 +146,8 @@ function AddBookingForm({ start, blocks, pricing, onDone }) {
       <BookingEditor
         initial={{
           name: '', phone: '', area: '',
-          start, startTime: DEFAULT_TIME, days: 1, endTime: DEFAULT_TIME,
-          extraController: false, total: quote(pricing, 1, false).total,
+          start, startTime: DEFAULT_TIME, days: pricing.plans[0].days, endTime: DEFAULT_TIME,
+          total: pricing.plans[0].price,
         }}
         pricing={pricing}
         blocks={blocks}

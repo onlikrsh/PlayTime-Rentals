@@ -17,8 +17,13 @@ export default function Hero({ onStartJourney }) {
             transition={{ duration: 0.5 }}
             className="flex flex-col items-start"
           >
-            <div className="inline-block px-3 py-1 mb-6 text-xs font-bold tracking-wider text-accent bg-accent/10 rounded border border-accent/20">
-              PS5 RENTAL IN VIZAG
+            <div className="flex flex-wrap gap-2 mb-6">
+              <div className="inline-block px-3 py-1 text-xs font-bold tracking-wider text-accent bg-accent/10 rounded border border-accent/20">
+                PS5 RENTAL IN VIZAG
+              </div>
+              <a href="#gta-6" className="inline-block px-3 py-1 text-xs font-bold tracking-wider text-white bg-accent hover:bg-accent-hover rounded border border-accent transition-colors">
+                GTA VI AVAILABLE NOW
+              </a>
             </div>
             
             <h1 className="text-5xl md:text-7xl font-bold tracking-tight mb-6 leading-[1.1] uppercase">
@@ -28,7 +33,7 @@ export default function Hero({ onStartJourney }) {
             </h1>
             
             <p className="text-lg md:text-xl text-muted mb-8 max-w-lg">
-              Zero deposit. Free home delivery across Visakhapatnam. Play GTA V, Spider-Man 2, God of War Ragnarok, FIFA & more on premium PS5 consoles.
+              Zero deposit. Free home delivery across Visakhapatnam. GTA VI and two DualSense controllers come with every rental. Play Spider-Man 2, God of War Ragnarök, EA SPORTS FC 26, WWE 2K26 & more on premium PS5 consoles.
             </p>
             
             <div className="flex flex-col sm:flex-row gap-4 w-full sm:w-auto">
@@ -71,7 +76,10 @@ export default function Hero({ onStartJourney }) {
             >
               <img 
                 src="/ps5-hero.png" 
-                alt="PlayTime Vizag Rentals PS5 Console" 
+                alt="PS5 console for rent in Vizag from PlayTime Rentals"
+                width="1024"
+                height="616"
+                fetchPriority="high"
                 className="w-full h-full object-contain drop-shadow-[0_10px_30px_rgba(0,0,0,0.1)] dark:drop-shadow-[0_20px_50px_rgba(0,0,0,0.5)]"
               />
             </motion.div>

@@ -1,78 +1,42 @@
 import { useState } from 'react';
-import { X } from 'lucide-react';
-import { formatINR, quote } from '../lib/booking';
+import { formatINR, planName, quote } from '../lib/booking';
 import { savePricing } from './data';
 import { tell } from './dialogs';
+import { plural } from './format';
 import { Button, PageTitle, Section, inputClass, labelClass } from './ui';
 
 // Turns the form's text inputs back into the numbers the website uses.
 function cleanPricing(draft) {
-  const tiers = (list) => list
-    .map(t => ({ minDays: Math.round(Number(t.minDays)), pricePerDay: Math.round(Number(t.pricePerDay)) }))
-    .filter(t => t.minDays > 1 && t.pricePerDay > 0)
-    .sort((a, b) => a.minDays - b.minDays);
   return {
-    basePricePerDay: Math.round(Number(draft.basePricePerDay)),
-    discounts: tiers(draft.discounts),
-    extraController: {
-      basePricePerDay: Math.round(Number(draft.extraController.basePricePerDay)),
-      discounts: tiers(draft.extraController.discounts),
-    },
-    maxDays: Math.round(Number(draft.maxDays)),
+    plans: draft.plans.map(p => ({ days: p.days, price: Math.round(Number(p.price)) })),
+    extraDayPrice: Math.round(Number(draft.extraDayPrice)),
+    lateFeePerDay: Math.round(Number(draft.lateFeePerDay)),
   };
 }
 
-function TierEditor({ title, base, discounts, onChange }) {
-  const setTier = (i, field, value) => onChange({ base, discounts: discounts.map((t, j) => (j === i ? { ...t, [field]: value } : t)) });
-
+function PriceField({ label, value, onChange }) {
   return (
-    <Section title={title}>
-      <div className="glass p-5 space-y-3">
-        <div>
-          <label className={labelClass}>Price per day (₹)</label>
-          <input type="number" inputMode="numeric" min="1" required value={base} onChange={(e) => onChange({ base: e.target.value, discounts })} className={inputClass} />
-        </div>
-        {discounts.map((tier, i) => (
-          <div key={i} className="grid grid-cols-[1fr_1fr_auto] gap-3 items-end">
-            <div>
-              <label className={labelClass}>From day</label>
-              <input type="number" inputMode="numeric" min="2" value={tier.minDays} onChange={(e) => setTier(i, 'minDays', e.target.value)} className={inputClass} />
-            </div>
-            <div>
-              <label className={labelClass}>₹ per day</label>
-              <input type="number" inputMode="numeric" min="1" value={tier.pricePerDay} onChange={(e) => setTier(i, 'pricePerDay', e.target.value)} className={inputClass} />
-            </div>
-            <button
-              type="button"
-              onClick={() => onChange({ base, discounts: discounts.filter((_, j) => j !== i) })}
-              aria-label="Remove discount"
-              className="p-3 text-muted hover:text-accent transition-colors"
-            >
-              <X className="w-4 h-4" />
-            </button>
-          </div>
-        ))}
-        <Button type="button" variant="ghost" onClick={() => onChange({ base, discounts: [...discounts, { minDays: '', pricePerDay: '' }] })}>
-          + Add discount
-        </Button>
-      </div>
-    </Section>
+    <div>
+      <label className={labelClass}>{label}</label>
+      <input type="number" inputMode="numeric" min="1" required value={value} onChange={(e) => onChange(e.target.value)} className={inputClass} />
+    </div>
   );
 }
 
 export default function PricesTab({ pricing }) {
   const [draft, setDraft] = useState(() => structuredClone(pricing));
-  const [calc, setCalc] = useState({ days: 3, extraController: false });
+  const [calcDays, setCalcDays] = useState(3);
   const [state, setState] = useState('idle'); // idle | saving | saved
 
   const edit = (next) => {
     setDraft(next);
     setState('idle');
   };
+  const setPlanPrice = (i, price) => edit({ ...draft, plans: draft.plans.map((p, j) => (j === i ? { ...p, price } : p)) });
 
   const clean = cleanPricing(draft);
-  const valid = clean.basePricePerDay > 0 && clean.extraController.basePricePerDay > 0 && clean.maxDays >= 1 && clean.maxDays <= 60;
-  const calcDays = Math.min(calc.days, clean.maxDays || 1);
+  const valid = clean.plans.every(p => p.price > 0) && clean.extraDayPrice > 0 && clean.lateFeePerDay > 0;
+  const calc = valid ? quote(clean, calcDays) : null;
 
   const save = async (e) => {
     e.preventDefault();
@@ -92,24 +56,18 @@ export default function PricesTab({ pricing }) {
     <form onSubmit={save}>
       <PageTitle kicker="Website" title="Prices" />
 
-      <TierEditor
-        title="PS5 rental"
-        base={draft.basePricePerDay}
-        discounts={draft.discounts}
-        onChange={({ base, discounts }) => edit({ ...draft, basePricePerDay: base, discounts })}
-      />
+      <Section title="Rental plans · 2 controllers & GTA VI included">
+        <div className="glass p-5 space-y-3">
+          {draft.plans.map((plan, i) => (
+            <PriceField key={plan.days} label={`${planName(plan.days)} (₹)`} value={plan.price} onChange={(value) => setPlanPrice(i, value)} />
+          ))}
+        </div>
+      </Section>
 
-      <TierEditor
-        title="Extra controller"
-        base={draft.extraController.basePricePerDay}
-        discounts={draft.extraController.discounts}
-        onChange={({ base, discounts }) => edit({ ...draft, extraController: { basePricePerDay: base, discounts } })}
-      />
-
-      <Section title="Booking length">
-        <div className="glass p-5">
-          <label className={labelClass}>Longest rental (days)</label>
-          <input type="number" inputMode="numeric" min="1" max="60" required value={draft.maxDays} onChange={(e) => edit({ ...draft, maxDays: e.target.value })} className={inputClass} />
+      <Section title="Extensions & late returns">
+        <div className="glass p-5 space-y-3">
+          <PriceField label="Extra day, asked in advance (₹)" value={draft.extraDayPrice} onChange={(value) => edit({ ...draft, extraDayPrice: value })} />
+          <PriceField label="Late return without notice, per day (₹)" value={draft.lateFeePerDay} onChange={(value) => edit({ ...draft, lateFeePerDay: value })} />
         </div>
       </Section>
 
@@ -117,20 +75,20 @@ export default function PricesTab({ pricing }) {
         <div className="glass p-5">
           <div className="flex justify-between items-end mb-2">
             <span className={labelClass}>Duration</span>
-            <span className="text-2xl font-bold">{calcDays} DAY{calcDays > 1 ? 'S' : ''}</span>
+            <span className="text-2xl font-bold">{calcDays} DAY{calcDays === 1 ? '' : 'S'}</span>
           </div>
           <input
-            type="range" min="1" max={clean.maxDays || 1} value={calcDays}
-            onChange={(e) => setCalc({ ...calc, days: Number(e.target.value) })}
+            type="range" min="1" max="21" value={calcDays}
+            aria-label="Days"
+            onChange={(e) => setCalcDays(Number(e.target.value))}
             className="w-full h-2 bg-muted/20 rounded-full appearance-none cursor-pointer accent-accent mb-4"
           />
-          <label className="flex items-center gap-3 text-sm font-bold uppercase tracking-wide cursor-pointer mb-4">
-            <input type="checkbox" switch="" checked={calc.extraController} onChange={(e) => setCalc({ ...calc, extraController: e.target.checked })} className="accent-accent" />
-            Extra controller
-          </label>
           <div className="flex justify-between items-end pt-4 border-t border-border">
-            <span className="text-xs font-bold text-muted tracking-widest uppercase">Customer pays</span>
-            <span className="text-3xl font-bold">{formatINR(quote(clean, calcDays, calc.extraController).total)}</span>
+            <span className="text-xs font-bold text-muted tracking-widest uppercase">
+              Customer pays
+              {calc && <span className="block mt-1 normal-case tracking-normal font-medium">{planName(calc.plan.days)} plan{calc.extraDays > 0 && ` + ${plural(calc.extraDays, 'extra day')}`}</span>}
+            </span>
+            <span className="text-3xl font-bold">{calc ? formatINR(calc.total) : '–'}</span>
           </div>
         </div>
       </Section>

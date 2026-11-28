@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { format, parseISO } from 'date-fns';
 import { X, MessageCircle, Check, MapPin } from 'lucide-react';
-import { formatINR, mapsLink, rentalEnd } from '../lib/booking';
+import { formatINR, mapsLink, planName, rentalEnd } from '../lib/booking';
 import { whatsappLink, AREAS } from '../config/site';
 
 // The map is only downloaded when a customer taps "Pin my location"
@@ -11,8 +11,7 @@ const LocationPicker = lazy(() => import('./LocationPicker'));
 const inputClass = "w-full bg-background border border-border px-4 py-3 text-base sm:text-sm font-medium placeholder:text-muted/40 rounded-none appearance-none focus:outline-none focus:border-accent transition-colors";
 const labelClass = "block text-[10px] font-bold text-muted tracking-widest uppercase mb-2";
 
-function bookingMessage({ ref, name, area, location, start, days, extraController, sms, total }) {
-  const addons = [extraController && "Extra Controller", sms && "SMS Notifications"].filter(Boolean);
+function bookingMessage({ ref, name, area, location, start, days, total }) {
   const day = (iso) => format(parseISO(iso), 'MMM do, yyyy');
   return (
     `Hi PlayTime Rentals,\nI'd like to book a PS5 console!\n\n` +
@@ -20,10 +19,10 @@ function bookingMessage({ ref, name, area, location, start, days, extraControlle
     `👤 *Name:* ${name}\n` +
     `📍 *Area:* ${area}\n` +
     (location ? `🗺️ *Location:* ${mapsLink(location)}\n` : '') +
-    `📅 *Duration:* ${days} Day${days > 1 ? 's' : ''}\n` +
+    `📅 *Plan:* ${planName(days)}\n` +
     `⏳ *From:* ${day(start)} at 10:00 AM\n` +
     `⏳ *To:* ${day(rentalEnd(start, days))} at 10:00 AM\n` +
-    `🎮 *Add-ons:* ${addons.length > 0 ? addons.join(', ') : 'None'}\n` +
+    `🎮 *Includes:* PS5, 2 DualSense controllers & GTA VI\n` +
     `💰 *Grand Total:* ${formatINR(total)}\n\n` +
     `Is this available for delivery?`
   );
@@ -42,9 +41,7 @@ export default function BookingForm({ start, config, onClose, onBooked }) {
     ...details,
     location,
     start: format(start, 'yyyy-MM-dd'),
-    days: config.duration,
-    extraController: config.extraController,
-    sms: config.smsNotifications,
+    days: config.days,
   };
 
   useEffect(() => {
@@ -124,7 +121,7 @@ export default function BookingForm({ start, config, onClose, onBooked }) {
             <p className="text-[10px] font-bold text-muted tracking-widest uppercase mb-2">REQUEST SENT</p>
             <h2 id="booking-form-title" className="text-2xl font-bold tracking-tight uppercase mb-2">Booking {booking.ref}</h2>
             <p className="text-sm text-muted mb-8">
-              We've received your request for {booking.days} day{booking.days > 1 ? 's' : ''} from {format(parseISO(booking.start), 'MMM dd')} ({formatINR(booking.total)}). Send it on WhatsApp and we'll confirm your delivery.
+              We've received your request for {planName(booking.days).toLowerCase()} from {format(parseISO(booking.start), 'MMM dd')} ({formatINR(booking.total)}), with 2 controllers and GTA VI included. Send it on WhatsApp and we'll confirm your delivery.
             </p>
             <a
               href={whatsappLink(bookingMessage({ ...request, ...booking }))}
@@ -140,7 +137,7 @@ export default function BookingForm({ start, config, onClose, onBooked }) {
             <p className="text-[10px] font-bold text-muted tracking-widest uppercase mb-2">STEP 03</p>
             <h2 id="booking-form-title" className="text-2xl font-bold tracking-tight uppercase mb-2">Your Details</h2>
             <p className="text-sm text-muted mb-8">
-              {format(start, 'MMM dd')} · {config.duration} day{config.duration > 1 ? 's' : ''} · {formatINR(config.totalPrice)}
+              {format(start, 'MMM dd')} · {planName(config.days)} · {formatINR(config.totalPrice)}
             </p>
 
             <div className="space-y-5 mb-8">

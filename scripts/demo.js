@@ -100,22 +100,22 @@ await db.doc(`admins/${admin.uid}`).set({ email: DEMO_LOGIN.email });
 const today = todayIST();
 const day = (offset) => addDays(today, offset);
 const sampleBookings = [
-  // name, phone, area, start, days, extra controller, status, paid
-  ['Arjun Varma', '9848012345', 'Gajuwaka', day(-3), 3, true, 'delivered', false],   // pickup today
-  ['Sneha Reddy', '9701234567', 'Madhurawada', day(1), 2, false, 'confirmed', false], // delivery tomorrow
-  ['Ravi Kumar', '9876543210', 'MVP Colony', day(5), 3, true, 'pending', false],      // new request
-  ['Kiran Teja', '9912345678', 'Rushikonda', day(-12), 7, true, 'returned', true],
-  ['Priya Sharma', '9123456780', 'Seethammadhara', day(-25), 2, false, 'returned', false],
-  ['Manoj Rao', '9000012345', 'PM Palem', day(10), 1, false, 'cancelled', false],
+  // name, phone, area, start, days (a plan: 2, 3 or 7), status, paid
+  ['Arjun Varma', '9848012345', 'Gajuwaka', day(-3), 3, 'delivered', false],   // pickup today
+  ['Sneha Reddy', '9701234567', 'Madhurawada', day(1), 2, 'confirmed', false], // delivery tomorrow
+  ['Ravi Kumar', '9876543210', 'MVP Colony', day(5), 3, 'pending', false],      // new request
+  ['Kiran Teja', '9912345678', 'Rushikonda', day(-12), 7, 'returned', true],
+  ['Priya Sharma', '9123456780', 'Seethammadhara', day(-25), 2, 'returned', false],
+  ['Manoj Rao', '9000012345', 'PM Palem', day(10), 2, 'cancelled', false],
 ];
-for (const [name, phone, area, start, days, extraController, status, paid] of sampleBookings) {
+for (const [name, phone, area, start, days, status, paid] of sampleBookings) {
   const end = rentalEnd(start, days);
   // Booked 2 days before the start, or an hour ago for new and upcoming ones
   const bookedOn = status === 'pending' || addDays(start, -2) >= today ? null : addDays(start, -2);
   const createdAt = bookedOn ? new Date(`${bookedOn}T09:30:00+05:30`) : new Date(Date.now() - 60 * 60 * 1000);
   const doc = await db.collection('bookings').add({
-    ref: makeRef(), name, phone, area, start, end, days, extraController, sms: false,
-    total: quote(defaultPricing, days, extraController).total, paid, status, source: 'web',
+    ref: makeRef(), name, phone, area, start, end, days,
+    total: quote(defaultPricing, days).total, paid, status, source: 'web',
     createdAt: Timestamp.fromDate(createdAt),
   });
   if (status === 'confirmed' || status === 'delivered') {

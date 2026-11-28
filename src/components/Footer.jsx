@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { whatsappLink } from '../config/site';
+import { BUSINESS_LINE, whatsappLink } from '../config/site';
 
 export default function Footer() {
   return (
@@ -15,7 +15,7 @@ export default function Footer() {
               PLAYTIME RENTALS – PS5 RENTAL VIZAG
             </h3>
             <p className="text-sm text-muted leading-relaxed mb-6">
-              Premium PlayStation 5 rentals in Vizag with free home delivery and zero deposit options. Enjoy top PS5 games with hassle-free setup and flexible rental durations across Visakhapatnam.
+              Premium PlayStation 5 rentals in Vizag with GTA VI and two DualSense controllers included, free home delivery and zero deposit. 2-day, 3-day and 1-week plans with hassle-free setup across Visakhapatnam.
             </p>
           </div>
 
@@ -29,8 +29,8 @@ export default function Footer() {
               <h4 className="text-xs font-bold tracking-widest uppercase text-muted/70 mb-2">Product</h4>
               <a href="/#booking-section" className="text-sm text-muted hover:text-accent transition-colors">Availability</a>
               <a href="/#game-library" className="text-sm text-muted hover:text-accent transition-colors">Game Library</a>
-              <a href="/#pricing" className="text-sm text-muted hover:text-accent transition-colors">Pricing</a>
-              <a href="/#accessories" className="text-sm text-muted hover:text-accent transition-colors">Accessories</a>
+              <a href="/#pricing" className="text-sm text-muted hover:text-accent transition-colors">Plans & Pricing</a>
+              <a href="/#gta-6" className="text-sm text-muted hover:text-accent transition-colors">GTA VI Rental</a>
             </div>
 
             {/* Support */}
@@ -60,7 +60,7 @@ export default function Footer() {
              MVP Colony • Madhurawada • Gajuwaka • Rushikonda • PM Palem • Seethammadhara • Dwaraka Nagar • Yendada
            </p>
            <p className="text-[10px] text-muted/50 uppercase tracking-widest">
-             © {new Date().getFullYear()} PlayTime Rentals. Trusted by gamers across Vizag 🎮
+             © {new Date().getFullYear()} PlayTime Rentals · {BUSINESS_LINE}
            </p>
         </div>
 

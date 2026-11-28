@@ -12,6 +12,7 @@ import PrivacyPolicy from './pages/legal/PrivacyPolicy';
 import CancellationPolicy from './pages/legal/CancellationPolicy';
 import DeliveryPolicy from './pages/legal/DeliveryPolicy';
 import About from './pages/legal/About';
+import NotFound from './pages/legal/NotFound';
 
 function App() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -34,13 +35,15 @@ function App() {
             <div className="flex justify-between items-center h-20">
               {/* Logo */}
               <a href="/" onClick={closeMobileMenu} className="flex items-center gap-2 hover:opacity-80 transition-opacity z-50">
-                <img src="/logo.png" alt="PlayTime Rentals" className="w-6 h-6 sm:w-8 sm:h-8 object-contain shrink-0" />
+                <img src="/logo-192.png" alt="PlayTime Rentals logo" width="32" height="32" className="w-6 h-6 sm:w-8 sm:h-8 object-contain shrink-0" />
                 <span className="font-bold text-sm sm:text-lg tracking-[0.1em] sm:tracking-[0.2em] uppercase truncate">PlayTime RENTALS</span>
               </a>
 
               {/* Desktop Navigation */}
               <nav className="hidden md:flex gap-8 items-center text-xs font-bold tracking-widest text-muted">
                 <a href="/#booking-section" className="hover:text-foreground transition-colors">AVAILABILITY</a>
+                <a href="/#pricing" className="hover:text-foreground transition-colors">PLANS</a>
+                <a href="/#gta-6" className="text-accent hover:text-foreground transition-colors">GTA VI</a>
                 <a href="/#game-library" className="hover:text-foreground transition-colors">GAME LIBRARY</a>
               </nav>
 
@@ -57,6 +60,8 @@ function App() {
                 {/* Mobile menu button */}
                 <button 
                   onClick={toggleMobileMenu}
+                  aria-label={isMobileMenuOpen ? 'Close menu' : 'Open menu'}
+                  aria-expanded={isMobileMenuOpen}
                   className="md:hidden p-2 text-foreground"
                 >
                   {isMobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
@@ -78,6 +83,12 @@ function App() {
               <nav className="flex flex-col gap-8 text-2xl font-bold uppercase tracking-widest">
                 <a href="/#booking-section" onClick={closeMobileMenu} className="hover:text-accent transition-colors border-b border-border/50 pb-4">
                   Check Availability
+                </a>
+                <a href="/#pricing" onClick={closeMobileMenu} className="hover:text-accent transition-colors border-b border-border/50 pb-4">
+                  Plans
+                </a>
+                <a href="/#gta-6" onClick={closeMobileMenu} className="text-accent hover:text-foreground transition-colors border-b border-border/50 pb-4">
+                  GTA VI
                 </a>
                 <a href="/#game-library" onClick={closeMobileMenu} className="hover:text-accent transition-colors border-b border-border/50 pb-4">
                   Game Library
@@ -102,6 +113,7 @@ function App() {
             <Route path="/cancellation-policy" element={<CancellationPolicy />} />
             <Route path="/delivery-policy" element={<DeliveryPolicy />} />
             <Route path="/about" element={<About />} />
+            <Route path="*" element={<NotFound />} />
           </Routes>
         </main>
 

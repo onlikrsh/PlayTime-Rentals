@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronDown } from 'lucide-react';
-import { priceTable } from '../lib/booking';
+import { formatINR, planName } from '../lib/booking';
 
 export default function RentalAgreement({ pricing }) {
   const [openId, setOpenId] = useState(null);
@@ -10,6 +10,8 @@ export default function RentalAgreement({ pricing }) {
     setOpenId(openId === id ? null : id);
   };
 
+  const week = pricing.plans.find(p => p.days === 7);
+
   const agreements = [
     {
       id: "01",
@@ -17,8 +19,8 @@ export default function RentalAgreement({ pricing }) {
       content: [
         "Booking is confirmed only after customer signs the digital rental agreement and completes payment at the time of delivery.",
         "Payment is collected after device delivery and setup. Rental period begins once the console is successfully installed and demonstrated working.",
-        "Prices may vary during weekends, holidays and high demand periods.",
-        "Rental duration for 1-day booking is calculated from 10:00 AM to next day 10:00 AM."
+        `Rental plans: ${pricing.plans.map(p => `${planName(p.days)} ${formatINR(p.price)}`).join(", ")}. Two controllers and GTA VI are included in every plan.`,
+        `Every rental runs from 10:00 AM on the start day to 10:00 AM on the return day: ${pricing.plans.map(p => `${planName(p.days).toLowerCase()} returns on day ${p.days + 1}`).join(", ")}.`
       ]
     },
     {
@@ -26,7 +28,7 @@ export default function RentalAgreement({ pricing }) {
       title: "DELIVERY & SETUP",
       content: [
         "We provide home delivery and professional setup across Vizag (Visakhapatnam).",
-        "Delivery includes: PS5 console, Controller, HDMI cable, Power cable, Pre-installed games (PS Plus Deluxe & EA Play).",
+        "Delivery includes: PS5 console, two DualSense controllers, HDMI cable, power cable, GTA VI and other pre-installed games (plus PS Plus Deluxe & EA Play).",
         "Customer must ensure: Working TV or monitor with HDMI port, Stable power supply, Safe indoor placement space.",
         "Minimum 30Mbps internet speed is required to download games.",
         "Our team will setup the device and confirm proper working before leaving."
@@ -48,7 +50,7 @@ export default function RentalAgreement({ pricing }) {
       content: [
         "Console must be used responsibly.",
         "Not allowed: Opening the console, Hardware modification, Software tampering, Attempting jailbreak or illegal downloads, Renting or giving to third party, Relocating device without informing.",
-        "All games are provided via official PS Plus Deluxe and EA Play subscriptions.",
+        "All games are official copies from the PlayStation Store, PS Plus Deluxe and EA Play.",
         "Additional games may be added depending on availability."
       ]
     },
@@ -56,7 +58,7 @@ export default function RentalAgreement({ pricing }) {
       id: "05",
       title: "DAMAGE & LIABILITY",
       content: [
-        "Customer is responsible for maintaining device condition during rental.",
+        "Customer is responsible for maintaining device condition during rental, including both controllers.",
         "Charges apply for: Physical damage, Liquid damage, Controller damage, Missing accessories, Power damage due to improper usage.",
         "Minor wear is acceptable. Major damage or loss will be charged based on repair or replacement cost.",
         "Legal action may be taken in case of theft or intentional damage."
@@ -75,11 +77,12 @@ export default function RentalAgreement({ pricing }) {
     },
     {
       id: "07",
-      title: "LATE RETURNS & EXTENSION",
+      title: "EXTENSIONS & LATE RETURNS",
       content: [
-        "Rental extension is allowed subject to availability.",
-        "Late returns without notice may be charged at 1.5x daily rate.",
-        "Customer must inform at least 4 hours before rental end time for extension request.",
+        `Extend any rental for ${formatINR(pricing.extraDayPrice)} per extra day, subject to availability.`,
+        ...(week ? [`Extending up to 7 days in total never costs more than the 1-week plan (${formatINR(week.price)}).`] : []),
+        "Customer must inform us on WhatsApp at least 4 hours before the return time to request an extension.",
+        `Late returns without notice are charged ${formatINR(pricing.lateFeePerDay)} per extra day.`,
         "If extension is unavailable, device must be returned at agreed time."
       ]
     },
@@ -95,12 +98,11 @@ export default function RentalAgreement({ pricing }) {
     },
     {
       id: "09",
-      title: "ADD-ON: EXTRA CONTROLLER",
+      title: "INCLUDED: 2 CONTROLLERS & GTA VI",
       content: [
-        "Adding an extra dual-sense controller is dynamically priced based on rental duration.",
-        ...priceTable(pricing.extraController.basePricePerDay, pricing.extraController.discounts, pricing.maxDays).map(row =>
-          `${row.from === row.to ? `${row.from} Day${row.from > 1 ? 's' : ''}` : `${row.from} to ${row.to} Days`}: ₹${row.pricePerDay} per day.`
-        )
+        "Every rental comes with two DualSense controllers at no extra cost.",
+        "GTA VI is included on every plan, ready to play.",
+        "Both controllers must be returned with the console."
       ]
     }
   ];
@@ -127,6 +129,7 @@ export default function RentalAgreement({ pricing }) {
               >
                 <button 
                   onClick={() => toggleOpen(rule.id)}
+                  aria-expanded={isOpen}
                   className="w-full flex items-center justify-between p-6 md:p-8 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                 >
                   <div className="flex items-center gap-6">

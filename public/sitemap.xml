@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The website's pages for Google. Update <lastmod> when a page changes. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+  <url>
+    <loc>https://www.playtimerentals.in/</loc>
+    <lastmod>2026-11-28</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+    <image:image><image:loc>https://www.playtimerentals.in/games/gta-6-art.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.playtimerentals.in/ps5-hero.png</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://www.playtimerentals.in/delivery-policy</loc>
+    <lastmod>2026-11-28</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.playtimerentals.in/about</loc>
+    <lastmod>2026-11-28</lastmod>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://www.playtimerentals.in/terms-and-conditions</loc>
+    <lastmod>2026-11-28</lastmod>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://www.playtimerentals.in/cancellation-policy</loc>
+    <lastmod>2026-11-28</lastmod>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://www.playtimerentals.in/privacy-policy</loc>
+    <lastmod>2026-11-28</lastmod>
+    <priority>0.3</priority>
+  </url>
+</urlset>

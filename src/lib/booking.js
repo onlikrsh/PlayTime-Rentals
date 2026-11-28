@@ -42,28 +42,31 @@ export const rangesOverlap = (a, b) => a.start <= b.end && b.start <= a.end;
 export const findClash = (blocks, range, ignoreId) =>
   blocks.find((b) => (!ignoreId || b.id !== ignoreId) && rangesOverlap(range, b));
 
-function tierPrice(base, discounts, days) {
-  const tier = [...discounts].sort((a, b) => b.minDays - a.minDays).find((t) => days >= t.minDays);
-  return tier ? tier.pricePerDay : base;
-}
+// '2 Days', '3 Days', '1 Week', '2 Weeks'
+export const planName = (days) =>
+  days % 7 === 0 ? `${days / 7} Week${days > 7 ? 's' : ''}` : `${days} Day${days === 1 ? '' : 's'}`;
 
-export function quote(pricing, days, extraController) {
-  const perDay = tierPrice(pricing.basePricePerDay, pricing.discounts, days);
-  const controllerPerDay = tierPrice(pricing.extraController.basePricePerDay, pricing.extraController.discounts, days);
-  return { perDay, controllerPerDay, total: days * perDay + (extraController ? days * controllerPerDay : 0) };
-}
+// The plan a customer can book for exactly this many days, or undefined.
+export const findPlan = (pricing, days) => pricing.plans.find((p) => p.days === days);
 
-// Price rows covering 1..maxDays, e.g. [{ from: 1, to: 2, pricePerDay: 1000 }, ...].
-export function priceTable(base, discounts, maxDays) {
-  const tiers = [
-    { minDays: 1, pricePerDay: base },
-    ...[...discounts].filter((t) => t.minDays > 1).sort((a, b) => a.minDays - b.minDays),
-  ].filter((t) => t.minDays <= maxDays);
-  return tiers.map((t, i) => ({
-    from: t.minDays,
-    to: i < tiers.length - 1 ? tiers[i + 1].minDays - 1 : maxDays,
-    pricePerDay: t.pricePerDay,
-  }));
+// Price for a rental of `days` days. `pricing.plans` is sorted shortest first.
+//   • A plan's length costs the plan price (2 days → ₹2,500).
+//   • Any other length is the longest plan that fits plus extra days
+//     (5 days → 3-day plan + 2 extra days), but never more than the next plan up
+//     (6 days → capped at the 1-week price).
+//   • Shorter than the shortest plan (only the admin app can do this) costs the shortest plan.
+// Returns { total, plan, extraDays }.
+export function quote(pricing, days) {
+  const { plans, extraDayPrice } = pricing;
+  const exact = findPlan(pricing, days);
+  if (exact) return { total: exact.price, plan: exact, extraDays: 0 };
+
+  const base = [...plans].reverse().find((p) => p.days < days) ?? plans[0];
+  const extraDays = Math.max(0, days - base.days);
+  const total = base.price + extraDays * extraDayPrice;
+  const nextUp = plans.find((p) => p.days > days);
+  if (nextUp && nextUp.price < total) return { total: nextUp.price, plan: nextUp, extraDays: 0 };
+  return { total, plan: base, extraDays };
 }
 
 // Opens the pinned spot in Google Maps (app on phones), e.g. for directions on delivery day.

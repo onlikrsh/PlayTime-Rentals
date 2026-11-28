@@ -4,7 +4,7 @@ import { whatsappLink } from '../config/site';
 
 export default function WhatsAppButton() {
   const handleClick = () => {
-    window.open(whatsappLink("Hi, I want to rent a PS5!"), '_blank');
+    window.open(whatsappLink("Hi, I want to rent a PS5 with GTA VI!"), '_blank');
   };
 
   return (
